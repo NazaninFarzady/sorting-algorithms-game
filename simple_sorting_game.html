@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Sorting Game</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+
+    .animate-shake {
+      animation: shake 0.35s ease;
+    }
+
+    .bar-transition {
+      transition: height 0.28s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex items-center justify-center p-4 sm:p-6">
+
+  <main class="w-full max-w-3xl bg-white border border-slate-200 rounded-3xl shadow-sm p-5 sm:p-8 flex flex-col gap-6">
+    <!-- Header -->
+    <header class="text-center space-y-1">
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Simple Sorting Game</h1>
+      <p class="text-sm text-slate-500">Learn and practice all 8 sorting algorithms step by step.</p>
+    </header>
+
+    <!-- 8-Algorithm Pill Navigation -->
+    <nav id="algoNav" class="flex flex-wrap justify-center gap-2" aria-label="Sorting algorithm selector"></nav>
+
+    <!-- Compact Info Card -->
+    <section class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3" aria-label="Algorithm info">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="infoTitle" class="text-lg font-bold text-slate-900">Bubble Sort</h2>
+        <span id="infoModeBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+          Interactive Swap
+        </span>
+      </div>
+      <p class="text-sm text-slate-700 leading-relaxed">
+        <span class="font-semibold text-slate-900">Main Idea:</span>
+        <span id="infoIdea"></span>
+      </p>
+      <div class="space-y-1">
+        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Steps</p>
+        <ol id="infoSteps" class="list-decimal list-inside text-sm text-slate-700 space-y-1"></ol>
+      </div>
+    </section>
+
+    <!-- Interactive Play Area -->
+    <section class="flex flex-col gap-4" aria-label="Interactive play area">
+      <!-- Live 1-sentence Instruction -->
+      <div
+        id="instructionBar"
+        class="bg-white border border-slate-200 rounded-2xl px-4 py-3 text-center text-sm font-medium text-slate-700"
+      ></div>
+
+      <!-- Bars Stage -->
+      <div
+        id="barsStage"
+        class="flex items-end justify-center gap-3 sm:gap-4 h-52 px-2 pt-4 pb-2 border-b border-slate-100"
+      ></div>
+
+      <!-- Optional Buckets View (for Bucket Sort & Radix Sort) -->
+      <div id="bucketsStage" class="hidden grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1"></div>
+
+      <!-- Controls & Minimal Counters -->
+      <footer class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+        <div class="flex items-center gap-2.5">
+          <button
+            id="primaryBtn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 active:scale-[0.98] transition hidden"
+          >
+            Next Step
+          </button>
+          <button
+            id="hintBtn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-sm font-semibold hover:bg-amber-100 active:scale-[0.98] transition"
+          >
+            Hint
+          </button>
+          <button
+            id="resetBtn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 active:scale-[0.98] transition"
+          >
+            New Array
+          </button>
+        </div>
+
+        <div class="flex items-center gap-4 text-xs font-medium text-slate-500">
+          <span>Steps: <strong id="stepCount" class="text-slate-900 text-sm">0 / 0</strong></span>
+          <span id="mistakeWrap">Mistakes: <strong id="mistakeCount" class="text-rose-600 text-sm">0</strong></span>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    // Exact content from IN2010 lecture handouts
+    const ALGOS = {
+      bubble: {
+        name: "Bubble Sort",
+        mode: "swap",
+        idea: "Repeatedly step through the array and fix out-of-order adjacent pairs until no more errors remain.",
+        steps: [
+          "Walk through each consecutive pair.",
+          "Swap if left > right.",
+          "Repeat if at least one swap occurred."
+        ]
+      },
+      selection: {
+        name: "Selection Sort",
+        mode: "swap",
+        idea: "Find the smallest element in the remaining unsorted part and place it at the front.",
+        steps: [
+          "Let i = 0.",
+          "Find the smallest element from i onward.",
+          "Swap element at i with the smallest if needed.",
+          "Increment i and repeat until the end."
+        ]
+      },
+      insertion: {
+        name: "Insertion Sort",
+        mode: "swap",
+        idea: "Build a sorted section on the left by shifting each new element into its proper spot.",
+        steps: [
+          "Let i = 1.",
+          "Pull the i-th element leftward while it is smaller than its left neighbor.",
+          "Increment i and repeat until the end."
+        ]
+      },
+      merge: {
+        name: "Merge Sort",
+        mode: "walk",
+        idea: "Split the array into two roughly equal halves, sort them recursively, and merge the sorted halves.",
+        steps: [
+          "If length <= 1, return.",
+          "Split at floor(n/2).",
+          "Recursively sort both halves.",
+          "Merge the two sorted halves by picking the smaller front element."
+        ]
+      },
+      heap: {
+        name: "Heapsort",
+        mode: "walk",
+        idea: "Turn the array into a max-heap, then repeatedly pop the largest element (root) and place it at the end.",
+        steps: [
+          "Convert array to a max-heap (BuildMaxHeap).",
+          "Let i = n - 1.",
+          "Swap root A[0] with A[i] and run BubbleDown(A, 0, i).",
+          "Decrement i and repeat until i = 0."
+        ]
+      },
+      quick: {
+        name: "Quicksort",
+        mode: "walk",
+        idea: "Pick a pivot, partition smaller elements to its left and larger to its right, then recursively sort both sides.",
+        steps: [
+          "Choose a pivot element.",
+          "Scan left-to-right for elements >= pivot and right-to-left for elements <= pivot, swapping until pointers cross.",
+          "Place pivot in its final spot.",
+          "Recursively sort left and right sub-arrays."
+        ]
+      },
+      bucket: {
+        name: "Bucket Sort",
+        mode: "walk",
+        idea: "Distribute elements into N ordered buckets based on their key, then collect them back in order.",
+        steps: [
+          "Create N empty buckets.",
+          "Place each element into its key's bucket.",
+          "Loop through all buckets in order and copy elements back into the array."
+        ]
+      },
+      radix: {
+        name: "Radix Sort",
+        mode: "walk",
+        idea: "Sort lexicographically ordered data by applying Bucket Sort successively, one digit or symbol position at a time.",
+        steps: [
+          "Find d, the number of digits in the largest number.",
+          "From the last digit (d - 1) down to the first (0), run Bucket Sort by that digit."
+        ]
+      }
+    };
+
+    const ALGO_ORDER = ["bubble", "selection", "insertion", "merge", "heap", "quick", "bucket", "radix"];
+
+    // App State
+    let currentAlgo = "bubble";
+    let values = [];
+    let selected = [];
+    let swapSteps = [];
+    let walkFrames = [];
+    let stepIndex = 0;
+    let mistakes = 0;
+    let hintShown = false;
+    let flashState = {};
+    let isLocked = false;
+
+    // DOM Elements
+    const algoNavEl = document.getElementById("algoNav");
+    const infoTitleEl = document.getElementById("infoTitle");
+    const infoModeBadgeEl = document.getElementById("infoModeBadge");
+    const infoIdeaEl = document.getElementById("infoIdea");
+    const infoStepsEl = document.getElementById("infoSteps");
+    const instructionEl = document.getElementById("instructionBar");
+    const barsStageEl = document.getElementById("barsStage");
+    const bucketsStageEl = document.getElementById("bucketsStage");
+    const primaryBtn = document.getElementById("primaryBtn");
+    const hintBtn = document.getElementById("hintBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const stepCountEl = document.getElementById("stepCount");
+    const mistakeWrapEl = document.getElementById("mistakeWrap");
+    const mistakeCountEl = document.getElementById("mistakeCount");
+
+    // Utilities
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function createArrayForAlgo(algo) {
+      if (algo === "bucket") {
+        // Values 1..9 mapped into 5 small ordered buckets (1-2, 3-4, 5-6, 7-8, 9)
+        return shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 6);
+      }
+      if (algo === "radix") {
+        // 2-digit numbers for clear ones-place then tens-place passes
+        return shuffle([12, 24, 31, 45, 53, 62, 74, 81, 95, 19, 28, 37]).slice(0, 6);
+      }
+      return shuffle([15, 25, 35, 45, 55, 65, 75, 85, 95]).slice(0, 6);
+    }
+
+    // ---------- Swap Mode Generators ----------
+    function computeSwapSteps(arr, algo) {
+      const a = [...arr];
+      const list = [];
+      const n = a.length;
+
+      if (algo === "bubble") {
+        for (let i = 0; i < n - 1; i++) {
+          let swapped = false;
+          for (let j = 0; j < n - i - 1; j++) {
+            if (a[j] > a[j + 1]) {
+              list.push({ a: j, b: j + 1 });
+              [a[j], a[j + 1]] = [a[j + 1], a[j]];
+              swapped = true;
+            }
+          }
+          if (!swapped) break;
+        }
+      } else if (algo === "selection") {
+        for (let i = 0; i < n - 1; i++) {
+          let minIdx = i;
+          for (let j = i + 1; j < n; j++) {
+            if (a[j] < a[minIdx]) minIdx = j;
+          }
+          if (minIdx !== i) {
+            list.push({ a: i, b: minIdx });
+            [a[i], a[minIdx]] = [a[minIdx], a[i]];
+          }
+        }
+      } else if (algo === "insertion") {
+        for (let i = 1; i < n; i++) {
+          let j = i;
+          while (j > 0 && a[j - 1] > a[j]) {
+            list.push({ a: j - 1, b: j });
+            [a[j - 1], a[j]] = [a[j], a[j - 1]];
+            j--;
+          }
+        }
+      }
+      return list;
+    }
+
+    // ---------- Walkthrough Mode Generators ----------
+    function buildMergeFrames(arr) {
+      const a = [...arr];
+      const frames = [{
+        arr: [...a],
+        hi: [],
+        done: [],
+        msg: "Start with an unsorted 6-element array. Click Next Step to split and merge."
+      }];
+
+      function mergeSort(l, r) {
+        if (r - l <= 1) return;
+        const m = Math.floor((l + r) / 2);
+        const hiSplit = [];
+        for (let i = l; i < r; i++) hiSplit.push(i);
+        frames.push({
+          arr: [...a],
+          hi: hiSplit,
+          done: [],
+          msg: `Split subarray [${l}..${r - 1}] at midpoint index ${m} into [${l}..${m - 1}] and [${m}..${r - 1}].`
+        });
+
+        mergeSort(l, m);
+        mergeSort(m, r);
+
+        const left = a.slice(l, m);
+        const right = a.slice(m, r);
+        let i = 0, j = 0, k = l;
+        while (i < left.length && j < right.length) {
+          if (left[i] <= right[j]) a[k++] = left[i++];
+          else a[k++] = right[j++];
+        }
+        while (i < left.length) a[k++] = left[i++];
+        while (j < right.length) a[k++] = right[j++];
+
+        frames.push({
+          arr: [...a],
+          hi: hiSplit,
+          done: [],
+          msg: `Merged sorted halves into [${l}..${r - 1}]: [${a.slice(l, r).join(", ")}].`
+        });
+      }
+
+      mergeSort(0, a.length);
+      frames.push({
+        arr: [...a],
+        hi: [],
+        done: a.map((_, i) => i),
+        msg: "Done! All halves are merged into a fully sorted array."
+      });
+      return frames;
+    }
+
+    function buildHeapFrames(arr) {
+      const a = [...arr];
+      const n = a.length;
+      const frames = [{
+        arr: [...a],
+        hi: [],
+        done: [],
+        msg: "Start with the unsorted array. Click Next Step to run BuildMaxHeap."
+      }];
+
+      function bubbleDown(size, i, label) {
+        let largest = i;
+        const left = 2 * i + 1;
+        const right = 2 * i + 2;
+        if (left < size && a[left] > a[largest]) largest = left;
+        if (right < size && a[right] > a[largest]) largest = right;
+        if (largest !== i) {
+          [a[i], a[largest]] = [a[largest], a[i]];
+          frames.push({
+            arr: [...a],
+            hi: [i, largest],
+            done: Array.from({ length: n - size }, (_, k) => n - 1 - k),
+            msg: `${label}: Swapped parent index ${i} with larger child index ${largest}.`
+          });
+          bubbleDown(size, largest, label);
+        }
+      }
+
+      for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
+        bubbleDown(n, i, "BuildMaxHeap");
+      }
+
+      frames.push({
+        arr: [...a],
+        hi: [0],
+        done: [],
+        msg: `Max-heap ready! The largest element (${a[0]}) is at the root A[0].`
+      });
+
+      for (let i = n - 1; i > 0; i--) {
+        [a[0], a[i]] = [a[i], a[0]];
+        const sortedIndices = Array.from({ length: n - i }, (_, k) => n - 1 - k);
+        frames.push({
+          arr: [...a],
+          hi: [0, i],
+          done: sortedIndices,
+          msg: `Swap root A[0] (${a[i]}) with A[${i}] (${a[0]}), then restore heap on [0..${i - 1}].`
+        });
+        bubbleDown(i, 0, "BubbleDown");
+      }
+
+      frames.push({
+        arr: [...a],
+        hi: [],
+        done: a.map((_, i) => i),
+        msg: "Done! Every max element has been popped into its sorted spot."
+      });
+      return frames;
+    }
+
+    function buildQuickFrames(arr) {
+      const a = [...arr];
+      const frames = [{
+        arr: [...a],
+        hi: [],
+        done: [],
+        msg: "Start with the unsorted array. Click Next Step to partition around a pivot."
+      }];
+      const fixed = new Set();
+
+      function quickSort(low, high) {
+        if (low > high) return;
+        if (low === high) {
+          fixed.add(low);
+          return;
+        }
+        const pivotVal = a[high];
+        frames.push({
+          arr: [...a],
+          hi: [high],
+          done: [...fixed],
+          msg: `Partition [${low}..${high}]: Choose pivot ${pivotVal} (at index ${high}).`
+        });
+
+        let left = low;
+        let right = high - 1;
+        while (left <= right) {
+          while (left <= right && a[left] <= pivotVal) left++;
+          while (right >= left && a[right] >= pivotVal) right--;
+          if (left < right) {
+            [a[left], a[right]] = [a[right], a[left]];
+            frames.push({
+              arr: [...a],
+              hi: [left, right],
+              done: [...fixed],
+              msg: `Swap A[${left}] and A[${right}] so smaller values move left and larger move right.`
+            });
+          }
+        }
+        [a[left], a[high]] = [a[high], a[left]];
+        fixed.add(left);
+        frames.push({
+          arr: [...a],
+          hi: [left],
+          done: [...fixed],
+          msg: `Pivot ${pivotVal} is placed in its final sorted index ${left}.`
+        });
+
+        quickSort(low, left - 1);
+        quickSort(left + 1, high);
+      }
+
+      quickSort(0, a.length - 1);
+      frames.push({
+        arr: [...a],
+        hi: [],
+        done: a.map((_, i) => i),
+        msg: "Done! All sub-arrays around every pivot are sorted."
+      });
+      return frames;
+    }
+
+    function buildBucketFrames(arr) {
+      const a = [...arr];
+      const bucketNames = ["1–2", "3–4", "5–6", "7–8", "9"];
+      const keyOf = (v) => Math.min(4, Math.floor((v - 1) / 2));
+
+      const empty = () => bucketNames.map((label) => ({ label, items: [] }));
+      const frames = [{
+        arr: [...a],
+        hi: [],
+        done: [],
+        buckets: empty(),
+        msg: "Create 5 ordered empty buckets. Click Next Step to place elements into buckets."
+      }];
+
+      const b = empty();
+      a.forEach((val, idx) => {
+        const k = keyOf(val);
+        b[k].items.push(val);
+        frames.push({
+          arr: [...a],
+          hi: [idx],
+          done: [],
+          buckets: b.map(x => ({ label: x.label, items: [...x.items] })),
+          msg: `Place element ${val} into bucket "${bucketNames[k]}" (key ${k}).`
+        });
+      });
+
+      // Sort each bucket internally for exact ordered output and collect
+      const collected = [];
+      b.forEach((bucket) => {
+        bucket.items.sort((x, y) => x - y);
+        collected.push(...bucket.items);
+      });
+
+      frames.push({
+        arr: [...collected],
+        hi: [],
+        done: collected.map((_, i) => i),
+        buckets: b.map(x => ({ label: x.label, items: [...x.items] })),
+        msg: "Done! Collected all elements from the buckets in order back into the array."
+      });
+      return frames;
+    }
+
+    function buildRadixFrames(arr) {
+      let a = [...arr];
+      const makeBuckets = () => Array.from({ length: 10 }, (_, d) => ({ label: String(d), items: [] }));
+
+      const frames = [{
+        arr: [...a],
+        hi: [],
+        done: [],
+        buckets: makeBuckets(),
+        msg: "Start with 2-digit numbers (d = 2). Click Next Step to run Bucket Sort on the ones digit."
+      }];
+
+      // Pass 1: Ones digit
+      const onesBuckets = makeBuckets();
+      a.forEach((val) => onesBuckets[val % 10].items.push(val));
+      a = onesBuckets.flatMap(b => b.items);
+      frames.push({
+        arr: [...a],
+        hi: a.map((_, i) => i),
+        done: [],
+        buckets: onesBuckets,
+        msg: "Pass 1 (ones digit): Placed into buckets 0–9 by last digit and collected back."
+      });
+
+      // Pass 2: Tens digit
+      const tensBuckets = makeBuckets();
+      a.forEach((val) => tensBuckets[Math.floor(val / 10)].items.push(val));
+      a = tensBuckets.flatMap(b => b.items);
+      frames.push({
+        arr: [...a],
+        hi: [],
+        done: a.map((_, i) => i),
+        buckets: tensBuckets,
+        msg: "Pass 2 (tens digit): Placed into buckets 0–9 by first digit. Done! Array is sorted."
+      });
+      return frames;
+    }
+
+    // ---------- Rendering ----------
+    function renderNav() {
+      algoNavEl.innerHTML = "";
+      ALGO_ORDER.forEach((key) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const active = key === currentAlgo;
+        btn.textContent = ALGOS[key].name;
+        btn.className = active
+          ? "px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-slate-900 text-white shadow-sm transition"
+          : "px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 transition";
+        btn.addEventListener("click", () => {
+          if (currentAlgo === key) return;
+          currentAlgo = key;
+          renderNav();
+          initRound();
+        });
+        algoNavEl.appendChild(btn);
+      });
+    }
+
+    function renderInfoCard() {
+      const algo = ALGOS[currentAlgo];
+      infoTitleEl.textContent = algo.name;
+      infoIdeaEl.textContent = algo.idea;
+      infoStepsEl.innerHTML = algo.steps.map(s => `<li>${s}</li>`).join("");
+
+      if (algo.mode === "swap") {
+        infoModeBadgeEl.textContent = "Interactive Swap";
+        infoModeBadgeEl.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200";
+      } else {
+        infoModeBadgeEl.textContent = "Guided Walkthrough";
+        infoModeBadgeEl.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
+      }
+    }
+
+    function initRound() {
+      renderInfoCard();
+      values = createArrayForAlgo(currentAlgo);
+      selected = [];
+      mistakes = 0;
+      hintShown = false;
+      flashState = {};
+      isLocked = false;
+      stepIndex = 0;
+
+      if (ALGOS[currentAlgo].mode === "swap") {
+        swapSteps = computeSwapSteps(values, currentAlgo);
+        if (swapSteps.length === 0) {
+          values.reverse();
+          swapSteps = computeSwapSteps(values, currentAlgo);
+        }
+        walkFrames = [];
+        primaryBtn.classList.add("hidden");
+        hintBtn.classList.remove("hidden");
+        mistakeWrapEl.classList.remove("hidden");
+        resetBtn.textContent = "New Array";
+      } else {
+        swapSteps = [];
+        if (currentAlgo === "merge") walkFrames = buildMergeFrames(values);
+        else if (currentAlgo === "heap") walkFrames = buildHeapFrames(values);
+        else if (currentAlgo === "quick") walkFrames = buildQuickFrames(values);
+        else if (currentAlgo === "bucket") walkFrames = buildBucketFrames(values);
+        else if (currentAlgo === "radix") walkFrames = buildRadixFrames(values);
+
+        primaryBtn.classList.remove("hidden");
+        hintBtn.classList.add("hidden");
+        mistakeWrapEl.classList.add("hidden");
+        resetBtn.textContent = "Reset / New Array";
+      }
+      renderGame();
+    }
+
+    function renderGame() {
+      const algo = ALGOS[currentAlgo];
+      const isSwap = algo.mode === "swap";
+
+      if (isSwap) {
+        bucketsStageEl.classList.add("hidden");
+        const done = stepIndex >= swapSteps.length;
+        const nextStep = !done ? swapSteps[stepIndex] : null;
+        const maxVal = Math.max(...values);
+
+        stepCountEl.textContent = `${stepIndex} / ${swapSteps.length}`;
+        mistakeCountEl.textContent = mistakes;
+
+        if (done) {
+          instructionEl.className = "bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 text-center text-sm font-semibold text-emerald-800";
+          instructionEl.textContent = `Sorted! You completed ${algo.name} with ${mistakes} ${mistakes === 1 ? "mistake" : "mistakes"}.`;
+        } else {
+          instructionEl.className = "bg-white border border-slate-200 rounded-2xl px-4 py-3 text-center text-sm font-medium text-slate-700";
+          instructionEl.textContent = `Click two bars to swap them according to ${algo.name}.`;
+        }
+
+        barsStageEl.innerHTML = "";
+        values.forEach((val, idx) => {
+          const isSelected = selected.includes(idx);
+          const isHint = hintShown && nextStep && (idx === nextStep.a || idx === nextStep.b);
+          const flash = flashState[idx];
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.disabled = done || isLocked;
+          btn.style.height = `${Math.max(46, Math.round((val / maxVal) * 160))}px`;
+
+          let color = "bg-slate-200 border-slate-300 text-slate-800 hover:bg-slate-300/80";
+          if (done) color = "bg-emerald-500 border-emerald-600 text-white";
+          else if (flash === "correct") color = "bg-emerald-500 border-emerald-600 text-white scale-[1.03]";
+          else if (flash === "wrong") color = "bg-rose-500 border-rose-600 text-white animate-shake";
+          else if (isSelected) color = "bg-indigo-600 border-indigo-700 text-white -translate-y-2 shadow-md";
+          else if (isHint) color = "bg-amber-200 border-amber-400 text-amber-950 ring-2 ring-amber-300";
+
+          btn.className = `bar-transition w-12 sm:w-16 rounded-2xl border flex items-end justify-center pb-3 text-sm sm:text-base font-bold cursor-pointer disabled:cursor-default focus:outline-none ${color}`;
+          btn.textContent = val;
+          btn.addEventListener("click", () => handleBarClick(idx));
+          barsStageEl.appendChild(btn);
+        });
+      } else {
+        const total = walkFrames.length - 1;
+        const frame = walkFrames[stepIndex];
+        const isLast = stepIndex >= total;
+        const maxVal = Math.max(...frame.arr);
+
+        stepCountEl.textContent = `${stepIndex} / ${total}`;
+        primaryBtn.disabled = isLast;
+        primaryBtn.textContent = isLast ? "Completed" : "Next Step";
+
+        instructionEl.className = isLast
+          ? "bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 text-center text-sm font-semibold text-emerald-800"
+          : "bg-white border border-slate-200 rounded-2xl px-4 py-3 text-center text-sm font-medium text-slate-700";
+        instructionEl.textContent = frame.msg;
+
+        barsStageEl.innerHTML = "";
+        frame.arr.forEach((val, idx) => {
+          const isDone = frame.done.includes(idx);
+          const isHi = frame.hi.includes(idx);
+
+          const bar = document.createElement("div");
+          bar.style.height = `${Math.max(46, Math.round((val / maxVal) * 160))}px`;
+
+          let color = "bg-slate-200 border-slate-300 text-slate-800";
+          if (isDone) color = "bg-emerald-500 border-emerald-600 text-white";
+          else if (isHi) color = "bg-indigo-600 border-indigo-700 text-white -translate-y-1 shadow-sm";
+
+          bar.className = `bar-transition w-12 sm:w-16 rounded-2xl border flex items-end justify-center pb-3 text-sm sm:text-base font-bold ${color}`;
+          bar.textContent = val;
+          barsStageEl.appendChild(bar);
+        });
+
+        // Buckets visualization for Bucket Sort & Radix Sort
+        if (frame.buckets) {
+          bucketsStageEl.classList.remove("hidden");
+          bucketsStageEl.innerHTML = "";
+          frame.buckets.forEach((bucket) => {
+            const box = document.createElement("div");
+            box.className = "bg-slate-50 border border-slate-200 rounded-xl p-2 text-center min-h-[58px] flex flex-col justify-between";
+            box.innerHTML = `
+              <span class="text-[11px] font-semibold text-slate-500">Bucket ${bucket.label}</span>
+              <div class="flex flex-wrap justify-center gap-1 mt-1">
+                ${bucket.items.length
+                  ? bucket.items.map(v => `<span class="px-1.5 py-0.5 text-xs font-bold bg-indigo-100 text-indigo-800 rounded-md">${v}</span>`).join("")
+                  : `<span class="text-[11px] text-slate-300">—</span>`}
+              </div>
+            `;
+            bucketsStageEl.appendChild(box);
+          });
+        } else {
+          bucketsStageEl.classList.add("hidden");
+        }
+      }
+    }
+
+    function handleBarClick(idx) {
+      if (isLocked || stepIndex >= swapSteps.length) return;
+      if (selected.includes(idx)) {
+        selected = selected.filter(i => i !== idx);
+        renderGame();
+        return;
+      }
+
+      selected.push(idx);
+      if (selected.length < 2) {
+        renderGame();
+        return;
+      }
+
+      const [x, y] = selected;
+      const expected = swapSteps[stepIndex];
+      const correct = (x === expected.a && y === expected.b) || (x === expected.b && y === expected.a);
+      isLocked = true;
+
+      if (correct) {
+        [values[x], values[y]] = [values[y], values[x]];
+        flashState = { [x]: "correct", [y]: "correct" };
+        selected = [];
+        hintShown = false;
+        renderGame();
+
+        setTimeout(() => {
+          flashState = {};
+          stepIndex++;
+          isLocked = false;
+          renderGame();
+        }, 320);
+      } else {
+        mistakes++;
+        flashState = { [x]: "wrong", [y]: "wrong" };
+        selected = [];
+        renderGame();
+
+        setTimeout(() => {
+          flashState = {};
+          isLocked = false;
+          renderGame();
+        }, 420);
+      }
+    }
+
+    // Event Listeners
+    primaryBtn.addEventListener("click", () => {
+      if (stepIndex < walkFrames.length - 1) {
+        stepIndex++;
+        renderGame();
+      }
+    });
+
+    hintBtn.addEventListener("click", () => {
+      if (ALGOS[currentAlgo].mode === "swap" && stepIndex < swapSteps.length) {
+        hintShown = true;
+        renderGame();
+      }
+    });
+
+    resetBtn.addEventListener("click", initRound);
+
+    // Boot
+    renderNav();
+    initRound();
+  </script>
+</body>
+</html>
