@@ -3,791 +3,821 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simple Sorting Game</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>Simple Sorting Game — IN2010</title>
   <style>
-    body {
-      font-family: "Inter", system-ui, -apple-system, sans-serif;
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      --blue-border: #bfdbfe;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --rose: #e11d48;
+      --rose-bg: #fff1f2;
+      --rose-border: #fecdd3;
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 18px 14px 40px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      text-align: center;
+      padding: 4px 0 2px;
+    }
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      font-size: 0.85rem;
+      color: var(--text-subtle);
+      margin-top: 2px;
+    }
+
+    /* 8 Pill Selector Buttons */
+    .algo-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+    .pill-btn {
+      font-family: var(--font);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .pill-btn:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+    .pill-btn.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px 18px;
+    }
+
+    /* Info Card */
+    .info-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .info-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+    .mode-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+    .mode-badge.interactive {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border-color: var(--emerald-border);
+    }
+    .mode-badge.guided {
+      background: var(--blue-bg);
+      color: var(--blue);
+      border-color: var(--blue-border);
+    }
+    .info-idea {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .info-idea strong { color: var(--text); }
+    .info-steps {
+      padding-left: 18px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .info-steps li { margin-bottom: 2px; }
+
+    /* Time Complexity Row */
+    .complexity-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-border);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .complexity-label {
+      font-weight: 700;
+      color: var(--text);
+    }
+    .complexity-badge {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--blue-border);
+      color: var(--blue);
+    }
+    .complexity-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Prompt & Counters Bar */
+    .prompt-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .prompt-bar.flash-ok {
+      background: var(--emerald-bg);
+      border-color: var(--emerald);
+    }
+    .prompt-bar.flash-err {
+      background: var(--rose-bg);
+      border-color: var(--rose);
+      animation: shake 0.28s ease;
+    }
+    .prompt-text {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .counters {
+      display: flex;
+      gap: 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .counters strong { color: var(--text); }
+    .counters .err-val { color: var(--rose); }
 
     @keyframes shake {
       0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-5px); }
-      40% { transform: translateX(5px); }
-      60% { transform: translateX(-3px); }
-      80% { transform: translateX(3px); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
     }
 
-    .animate-shake {
-      animation: shake 0.35s ease;
+    /* Array Visualizer */
+    .array-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding: 14px 8px;
+    }
+    .array-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 10px;
+      min-height: 150px;
+      width: 100%;
+    }
+    .bar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: default;
+      transition: transform 0.16s ease;
+    }
+    .bar-wrap.clickable { cursor: pointer; }
+    .bar-wrap.clickable:hover { transform: translateY(-4px); }
+
+    .bar {
+      width: 48px;
+      border-radius: 9px 9px 5px 5px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 6px;
+      font-family: var(--mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border: 2px solid var(--border-strong);
+      color: var(--text);
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+    .bar.selected {
+      background: var(--blue-bg);
+      border-color: var(--blue);
+      color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    }
+    .bar.comparing {
+      background: var(--amber-bg);
+      border-color: var(--amber);
+      color: #92400e;
+    }
+    .bar.pivot {
+      background: var(--rose-bg);
+      border-color: var(--rose);
+      color: var(--rose);
+    }
+    .bar.sorted {
+      background: var(--emerald-bg);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+    .bar.hint {
+      box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.35);
+      border-color: var(--amber);
+    }
+    .bar-idx {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--text-subtle);
     }
 
-    .bar-transition {
-      transition: height 0.28s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+    /* Buckets Display (Bucket Sort & Radix Sort) */
+    .buckets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+    .bucket {
+      background: var(--bg);
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 6px;
+      min-height: 70px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .bucket-label {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-subtle);
+    }
+    .bucket-item {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-border);
+      color: var(--blue);
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .btn {
+      font-family: var(--font);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+    .btn-primary:hover:not(:disabled) { background: #1e293b; }
+    .btn-amber {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-subtle);
+      padding-top: 4px;
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex items-center justify-center p-4 sm:p-6">
-
-  <main class="w-full max-w-3xl bg-white border border-slate-200 rounded-3xl shadow-sm p-5 sm:p-8 flex flex-col gap-6">
-    <!-- Header -->
-    <header class="text-center space-y-1">
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Simple Sorting Game</h1>
-      <p class="text-sm text-slate-500">Learn and practice all 8 sorting algorithms step by step.</p>
+<body>
+  <div class="container">
+    <header>
+      <h1>Simple Sorting Game</h1>
+      <p>IN2010 Sorting Algorithms • Interactive Swapping &amp; Guided Walkthroughs</p>
     </header>
 
-    <!-- 8-Algorithm Pill Navigation -->
-    <nav id="algoNav" class="flex flex-wrap justify-center gap-2" aria-label="Sorting algorithm selector"></nav>
+    <nav id="algoNav" class="algo-nav" aria-label="Sorting algorithm selector"></nav>
 
     <!-- Compact Info Card -->
-    <section class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3" aria-label="Algorithm info">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="infoTitle" class="text-lg font-bold text-slate-900">Bubble Sort</h2>
-        <span id="infoModeBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
-          Interactive Swap
-        </span>
+    <section class="card" aria-label="Algorithm details">
+      <div class="info-header">
+        <h2 id="infoTitle" class="info-title"></h2>
+        <span id="infoModeBadge" class="mode-badge"></span>
       </div>
-      <p class="text-sm text-slate-700 leading-relaxed">
-        <span class="font-semibold text-slate-900">Main Idea:</span>
-        <span id="infoIdea"></span>
-      </p>
-      <div class="space-y-1">
-        <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Steps</p>
-        <ol id="infoSteps" class="list-decimal list-inside text-sm text-slate-700 space-y-1"></ol>
+      <p class="info-idea"><strong>Main Idea:</strong> <span id="infoIdea"></span></p>
+      <ol id="infoSteps" class="info-steps"></ol>
+      <div class="complexity-row">
+        <span class="complexity-label">Time Complexity:</span>
+        <span id="infoComplexityBadge" class="complexity-badge"></span>
+        <span id="infoComplexityNote" class="complexity-note"></span>
       </div>
     </section>
 
-    <!-- Interactive Play Area -->
-    <section class="flex flex-col gap-4" aria-label="Interactive play area">
-      <!-- Live 1-sentence Instruction -->
-      <div
-        id="instructionBar"
-        class="bg-white border border-slate-200 rounded-2xl px-4 py-3 text-center text-sm font-medium text-slate-700"
-      ></div>
+    <!-- Prompt & Counters -->
+    <div id="promptBar" class="prompt-bar">
+      <span id="promptText" class="prompt-text">Ready to sort.</span>
+      <div class="counters">
+        <span>Step: <strong id="stepCounter">0</strong></span>
+        <span id="swapsWrap">Swaps: <strong id="swapCounter">0</strong></span>
+        <span id="mistakesWrap">Mistakes: <strong id="mistakeCounter" class="err-val">0</strong></span>
+      </div>
+    </div>
 
-      <!-- Bars Stage -->
-      <div
-        id="barsStage"
-        class="flex items-end justify-center gap-3 sm:gap-4 h-52 px-2 pt-4 pb-2 border-b border-slate-100"
-      ></div>
+    <!-- Main Interactive Stage -->
+    <section class="card">
+      <div class="array-stage">
+        <div id="arrayRow" class="array-row"></div>
+        <div id="bucketsGrid" class="buckets-grid" style="display:none;"></div>
+      </div>
 
-      <!-- Optional Buckets View (for Bucket Sort & Radix Sort) -->
-      <div id="bucketsStage" class="hidden grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1"></div>
-
-      <!-- Controls & Minimal Counters -->
-      <footer class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
-        <div class="flex items-center gap-2.5">
-          <button
-            id="primaryBtn"
-            type="button"
-            class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 active:scale-[0.98] transition hidden"
-          >
-            Next Step
-          </button>
-          <button
-            id="hintBtn"
-            type="button"
-            class="px-4 py-2.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-sm font-semibold hover:bg-amber-100 active:scale-[0.98] transition"
-          >
-            Hint
-          </button>
-          <button
-            id="resetBtn"
-            type="button"
-            class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 active:scale-[0.98] transition"
-          >
-            New Array
-          </button>
-        </div>
-
-        <div class="flex items-center gap-4 text-xs font-medium text-slate-500">
-          <span>Steps: <strong id="stepCount" class="text-slate-900 text-sm">0 / 0</strong></span>
-          <span id="mistakeWrap">Mistakes: <strong id="mistakeCount" class="text-rose-600 text-sm">0</strong></span>
-        </div>
-      </footer>
+      <div class="controls">
+        <button id="nextBtn" class="btn btn-primary" type="button">Next Step</button>
+        <button id="autoBtn" class="btn" type="button">Auto-Play</button>
+        <button id="hintBtn" class="btn btn-amber" type="button">Hint</button>
+        <button id="resetBtn" class="btn" type="button">Reset</button>
+      </div>
     </section>
-  </main>
+
+    <footer>IN2010 • Algoritmer og datastrukturer • Universitetet i Oslo</footer>
+  </div>
 
   <script>
-    // Exact content from IN2010 lecture handouts
-    const ALGOS = {
-      bubble: {
-        name: "Bubble Sort",
-        mode: "swap",
-        idea: "Repeatedly step through the array and fix out-of-order adjacent pairs until no more errors remain.",
+    const ALGOS = [
+      {
+        id: "bubble", name: "Bubble Sort", mode: "interactive",
+        idea: "Repeatedly compare adjacent elements and swap them if they are out of order so the largest values bubble to the end.",
         steps: [
-          "Walk through each consecutive pair.",
-          "Swap if left > right.",
-          "Repeat if at least one swap occurred."
-        ]
+          "Compare adjacent pair (A[j], A[j+1]).",
+          "Swap them if A[j] > A[j+1].",
+          "After each pass, the largest unsorted element is fixed at the end."
+        ],
+        complexity: "O(n²)",
+        complexityNote: "Worst case is quadratic; early-exit optimization does not change the worst case."
       },
-      selection: {
-        name: "Selection Sort",
-        mode: "swap",
-        idea: "Find the smallest element in the remaining unsorted part and place it at the front.",
+      {
+        id: "selection", name: "Selection Sort", mode: "interactive",
+        idea: "Scan the unsorted portion to find the minimum element, then swap it into its final position at the front.",
         steps: [
-          "Let i = 0.",
-          "Find the smallest element from i onward.",
-          "Swap element at i with the smallest if needed.",
-          "Increment i and repeat until the end."
-        ]
+          "Find the smallest element in the unsorted suffix.",
+          "Swap it with the first unsorted position i.",
+          "Advance i and repeat until the array is sorted."
+        ],
+        complexity: "O(n²)",
+        complexityNote: "Cannot break out early, but makes at most n - 1 swaps."
       },
-      insertion: {
-        name: "Insertion Sort",
-        mode: "swap",
-        idea: "Build a sorted section on the left by shifting each new element into its proper spot.",
+      {
+        id: "insertion", name: "Insertion Sort", mode: "interactive",
+        idea: "Build a sorted prefix one element at a time by sliding each new element leftward past larger elements.",
         steps: [
-          "Let i = 1.",
-          "Pull the i-th element leftward while it is smaller than its left neighbor.",
-          "Increment i and repeat until the end."
-        ]
+          "Take the next element A[i] from the unsorted part.",
+          "Swap it left while the previous element is larger.",
+          "Stop as soon as A[i] is in its sorted position."
+        ],
+        complexity: "O(n²)",
+        complexityNote: "Frequently breaks out of the inner loop early; fast on small or nearly sorted arrays."
       },
-      merge: {
-        name: "Merge Sort",
-        mode: "walk",
-        idea: "Split the array into two roughly equal halves, sort them recursively, and merge the sorted halves.",
+      {
+        id: "merge", name: "Merge Sort", mode: "guided",
+        idea: "Divide the array in half recursively until subarrays have size 1, then merge sorted halves back together.",
         steps: [
-          "If length <= 1, return.",
-          "Split at floor(n/2).",
+          "Split the array into left and right halves.",
           "Recursively sort both halves.",
-          "Merge the two sorted halves by picking the smaller front element."
-        ]
+          "Merge two sorted halves by always taking the smaller front element."
+        ],
+        complexity: "O(n · log(n))",
+        complexityNote: "Halves input each call (log(n) depth) and merges in O(n). Not in-place."
       },
-      heap: {
-        name: "Heapsort",
-        mode: "walk",
-        idea: "Turn the array into a max-heap, then repeatedly pop the largest element (root) and place it at the end.",
+      {
+        id: "heap", name: "Heapsort", mode: "guided",
+        idea: "Convert the array into a max-heap, then repeatedly swap the root maximum to the end and restore the heap.",
         steps: [
-          "Convert array to a max-heap (BuildMaxHeap).",
-          "Let i = n - 1.",
-          "Swap root A[0] with A[i] and run BubbleDown(A, 0, i).",
-          "Decrement i and repeat until i = 0."
-        ]
+          "Build a Max-Heap from the input array.",
+          "Swap the root (max) with the last heap element.",
+          "Shrink heap size by 1 and call BubbleDown on the root."
+        ],
+        complexity: "O(n · log(n))",
+        complexityNote: "BuildMaxHeap takes O(n), followed by n iterations of BubbleDown at O(log(n))."
       },
-      quick: {
-        name: "Quicksort",
-        mode: "walk",
-        idea: "Pick a pivot, partition smaller elements to its left and larger to its right, then recursively sort both sides.",
+      {
+        id: "quick", name: "Quicksort", mode: "guided",
+        idea: "Pick a pivot element, partition smaller elements to its left and larger ones to its right, then recursively sort both sides.",
         steps: [
-          "Choose a pivot element.",
-          "Scan left-to-right for elements >= pivot and right-to-left for elements <= pivot, swapping until pointers cross.",
-          "Place pivot in its final spot.",
-          "Recursively sort left and right sub-arrays."
-        ]
+          "Choose a pivot value.",
+          "Partition so values ≤ pivot are left and > pivot are right.",
+          "Recursively apply Quicksort to the left and right partitions."
+        ],
+        complexity: "Best case: O(n · log(n)) | Worst case: O(n²)",
+        complexityNote: "Worst case occurs with poor pivot choices (e.g., already sorted array)."
       },
-      bucket: {
-        name: "Bucket Sort",
-        mode: "walk",
-        idea: "Distribute elements into N ordered buckets based on their key, then collect them back in order.",
+      {
+        id: "bucket", name: "Bucket Sort", mode: "guided",
+        idea: "Distribute elements into N range buckets, sort each bucket locally, and concatenate the buckets in order.",
         steps: [
-          "Create N empty buckets.",
-          "Place each element into its key's bucket.",
-          "Loop through all buckets in order and copy elements back into the array."
-        ]
+          "Create N empty buckets covering the value range.",
+          "Place each element into its corresponding bucket.",
+          "Collect buckets in order (sorting inside each bucket if needed)."
+        ],
+        complexity: "O(N + n)",
+        complexityNote: "Simplifies to O(n) when the number of buckets N is constant."
       },
-      radix: {
-        name: "Radix Sort",
-        mode: "walk",
-        idea: "Sort lexicographically ordered data by applying Bucket Sort successively, one digit or symbol position at a time.",
+      {
+        id: "radix", name: "Radix Sort", mode: "guided",
+        idea: "Sort integers digit by digit from least significant digit (ones) to most significant digit using stable buckets.",
         steps: [
-          "Find d, the number of digits in the largest number.",
-          "From the last digit (d - 1) down to the first (0), run Bucket Sort by that digit."
-        ]
+          "Group numbers into base-10 buckets (0–9) by the current digit.",
+          "Collect numbers back in bucket order (preserving relative order).",
+          "Repeat for tens, hundreds, up to d digits."
+        ],
+        complexity: "O(d · (N + n))",
+        complexityNote: "For base-10 integers (N = 10): O(d · n). Simplifies to O(n) if d is bounded by a constant."
       }
-    };
+    ];
 
-    const ALGO_ORDER = ["bubble", "selection", "insertion", "merge", "heap", "quick", "bucket", "radix"];
-
-    // App State
+    const $ = id => document.getElementById(id);
     let currentAlgo = "bubble";
-    let values = [];
-    let selected = [];
-    let swapSteps = [];
-    let walkFrames = [];
-    let stepIndex = 0;
+    let arr = [];
+    let selectedIdx = null;
+    let steps = 0;
+    let swaps = 0;
     let mistakes = 0;
-    let hintShown = false;
-    let flashState = {};
-    let isLocked = false;
+    let hintPair = [];
+    let frames = [];
+    let frameIdx = 0;
+    let autoTimer = null;
 
-    // DOM Elements
-    const algoNavEl = document.getElementById("algoNav");
-    const infoTitleEl = document.getElementById("infoTitle");
-    const infoModeBadgeEl = document.getElementById("infoModeBadge");
-    const infoIdeaEl = document.getElementById("infoIdea");
-    const infoStepsEl = document.getElementById("infoSteps");
-    const instructionEl = document.getElementById("instructionBar");
-    const barsStageEl = document.getElementById("barsStage");
-    const bucketsStageEl = document.getElementById("bucketsStage");
-    const primaryBtn = document.getElementById("primaryBtn");
-    const hintBtn = document.getElementById("hintBtn");
-    const resetBtn = document.getElementById("resetBtn");
-    const stepCountEl = document.getElementById("stepCount");
-    const mistakeWrapEl = document.getElementById("mistakeWrap");
-    const mistakeCountEl = document.getElementById("mistakeCount");
-
-    // Utilities
-    function shuffle(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
+    function stopAuto() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        $("autoBtn").textContent = "Auto-Play";
       }
-      return copy;
     }
 
-    function createArrayForAlgo(algo) {
-      if (algo === "bucket") {
-        // Values 1..9 mapped into 5 small ordered buckets (1-2, 3-4, 5-6, 7-8, 9)
-        return shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 6);
-      }
-      if (algo === "radix") {
-        // 2-digit numbers for clear ones-place then tens-place passes
-        return shuffle([12, 24, 31, 45, 53, 62, 74, 81, 95, 19, 28, 37]).slice(0, 6);
-      }
-      return shuffle([15, 25, 35, 45, 55, 65, 75, 85, 95]).slice(0, 6);
+    function flash(type) {
+      const bar = $("promptBar");
+      bar.classList.remove("flash-ok", "flash-err");
+      void bar.offsetWidth;
+      bar.classList.add(type === "ok" ? "flash-ok" : "flash-err");
+      setTimeout(() => bar.classList.remove("flash-ok", "flash-err"), 400);
     }
 
-    // ---------- Swap Mode Generators ----------
-    function computeSwapSteps(arr, algo) {
-      const a = [...arr];
-      const list = [];
-      const n = a.length;
+    function isSorted(a) {
+      for (let i = 1; i < a.length; i++) if (a[i - 1] > a[i]) return false;
+      return true;
+    }
 
-      if (algo === "bubble") {
-        for (let i = 0; i < n - 1; i++) {
-          let swapped = false;
-          for (let j = 0; j < n - i - 1; j++) {
-            if (a[j] > a[j + 1]) {
-              list.push({ a: j, b: j + 1 });
-              [a[j], a[j + 1]] = [a[j + 1], a[j]];
-              swapped = true;
-            }
-          }
-          if (!swapped) break;
+    function getNextExpectedSwap() {
+      if (currentAlgo === "bubble") {
+        for (let i = 0; i < arr.length - 1; i++) {
+          if (arr[i] > arr[i + 1]) return [i, i + 1];
         }
-      } else if (algo === "selection") {
-        for (let i = 0; i < n - 1; i++) {
-          let minIdx = i;
-          for (let j = i + 1; j < n; j++) {
-            if (a[j] < a[minIdx]) minIdx = j;
-          }
-          if (minIdx !== i) {
-            list.push({ a: i, b: minIdx });
-            [a[i], a[minIdx]] = [a[minIdx], a[i]];
-          }
+      } else if (currentAlgo === "selection") {
+        for (let i = 0; i < arr.length - 1; i++) {
+          let min = i;
+          for (let j = i + 1; j < arr.length; j++) if (arr[j] < arr[min]) min = j;
+          if (min !== i) return [i, min];
         }
-      } else if (algo === "insertion") {
-        for (let i = 1; i < n; i++) {
-          let j = i;
-          while (j > 0 && a[j - 1] > a[j]) {
-            list.push({ a: j - 1, b: j });
-            [a[j - 1], a[j]] = [a[j], a[j - 1]];
-            j--;
-          }
+      } else if (currentAlgo === "insertion") {
+        for (let i = 1; i < arr.length; i++) {
+          if (arr[i] < arr[i - 1]) return [i - 1, i];
         }
       }
-      return list;
+      return null;
     }
 
-    // ---------- Walkthrough Mode Generators ----------
-    function buildMergeFrames(arr) {
-      const a = [...arr];
-      const frames = [{
-        arr: [...a],
-        hi: [],
-        done: [],
-        msg: "Start with an unsorted 6-element array. Click Next Step to split and merge."
-      }];
-
-      function mergeSort(l, r) {
-        if (r - l <= 1) return;
-        const m = Math.floor((l + r) / 2);
-        const hiSplit = [];
-        for (let i = l; i < r; i++) hiSplit.push(i);
-        frames.push({
-          arr: [...a],
-          hi: hiSplit,
-          done: [],
-          msg: `Split subarray [${l}..${r - 1}] at midpoint index ${m} into [${l}..${m - 1}] and [${m}..${r - 1}].`
-        });
-
-        mergeSort(l, m);
-        mergeSort(m, r);
-
-        const left = a.slice(l, m);
-        const right = a.slice(m, r);
-        let i = 0, j = 0, k = l;
-        while (i < left.length && j < right.length) {
-          if (left[i] <= right[j]) a[k++] = left[i++];
-          else a[k++] = right[j++];
-        }
-        while (i < left.length) a[k++] = left[i++];
-        while (j < right.length) a[k++] = right[j++];
-
-        frames.push({
-          arr: [...a],
-          hi: hiSplit,
-          done: [],
-          msg: `Merged sorted halves into [${l}..${r - 1}]: [${a.slice(l, r).join(", ")}].`
-        });
-      }
-
-      mergeSort(0, a.length);
-      frames.push({
-        arr: [...a],
-        hi: [],
-        done: a.map((_, i) => i),
-        msg: "Done! All halves are merged into a fully sorted array."
-      });
-      return frames;
+    // Guided Walkthrough Frame Builders
+    function buildMergeFrames() {
+      const base = [38, 27, 43, 3, 9, 82, 10];
+      return [
+        { arr: base, sorted: [], comparing: [], msg: "Initial array [38, 27, 43, 3, 9, 82, 10]." },
+        { arr: base, comparing: [0, 1, 2, 3], sorted: [], msg: "Split into Left [38, 27, 43, 3] and Right [9, 82, 10]." },
+        { arr: [27, 38, 3, 43, 9, 82, 10], comparing: [0, 1, 2, 3], sorted: [], msg: "Sort pairs: [27, 38] and [3, 43]." },
+        { arr: [3, 27, 38, 43, 9, 82, 10], comparing: [0, 1, 2, 3], sorted: [], msg: "Merge Left half → [3, 27, 38, 43]." },
+        { arr: [3, 27, 38, 43, 9, 10, 82], comparing: [4, 5, 6], sorted: [], msg: "Merge Right half → [9, 10, 82]." },
+        { arr: [3, 9, 10, 27, 38, 43, 82], comparing: [], sorted: [0, 1, 2, 3, 4, 5, 6], msg: "Final merge complete! Sorted in O(n · log(n))." }
+      ];
     }
 
-    function buildHeapFrames(arr) {
-      const a = [...arr];
-      const n = a.length;
-      const frames = [{
-        arr: [...a],
-        hi: [],
-        done: [],
-        msg: "Start with the unsorted array. Click Next Step to run BuildMaxHeap."
-      }];
-
-      function bubbleDown(size, i, label) {
-        let largest = i;
-        const left = 2 * i + 1;
-        const right = 2 * i + 2;
-        if (left < size && a[left] > a[largest]) largest = left;
-        if (right < size && a[right] > a[largest]) largest = right;
-        if (largest !== i) {
-          [a[i], a[largest]] = [a[largest], a[i]];
-          frames.push({
-            arr: [...a],
-            hi: [i, largest],
-            done: Array.from({ length: n - size }, (_, k) => n - 1 - k),
-            msg: `${label}: Swapped parent index ${i} with larger child index ${largest}.`
-          });
-          bubbleDown(size, largest, label);
-        }
-      }
-
-      for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
-        bubbleDown(n, i, "BuildMaxHeap");
-      }
-
-      frames.push({
-        arr: [...a],
-        hi: [0],
-        done: [],
-        msg: `Max-heap ready! The largest element (${a[0]}) is at the root A[0].`
-      });
-
-      for (let i = n - 1; i > 0; i--) {
-        [a[0], a[i]] = [a[i], a[0]];
-        const sortedIndices = Array.from({ length: n - i }, (_, k) => n - 1 - k);
-        frames.push({
-          arr: [...a],
-          hi: [0, i],
-          done: sortedIndices,
-          msg: `Swap root A[0] (${a[i]}) with A[${i}] (${a[0]}), then restore heap on [0..${i - 1}].`
-        });
-        bubbleDown(i, 0, "BubbleDown");
-      }
-
-      frames.push({
-        arr: [...a],
-        hi: [],
-        done: a.map((_, i) => i),
-        msg: "Done! Every max element has been popped into its sorted spot."
-      });
-      return frames;
+    function buildHeapFrames() {
+      return [
+        { arr: [4, 10, 3, 5, 1, 8, 2], comparing: [], sorted: [], msg: "Initial array before BuildMaxHeap." },
+        { arr: [10, 5, 8, 4, 1, 3, 2], comparing: [0], sorted: [], msg: "BuildMaxHeap complete! Largest element (10) is at root index 0." },
+        { arr: [8, 5, 3, 4, 1, 2, 10], comparing: [0], sorted: [6], msg: "Swap root 10 to end, BubbleDown → 8 is now at root." },
+        { arr: [5, 4, 3, 2, 1, 8, 10], comparing: [0], sorted: [5, 6], msg: "Swap root 8 to index 5, BubbleDown → 5 at root." },
+        { arr: [4, 2, 3, 1, 5, 8, 10], comparing: [0], sorted: [4, 5, 6], msg: "Swap root 5 to index 4, BubbleDown → 4 at root." },
+        { arr: [3, 2, 1, 4, 5, 8, 10], comparing: [0], sorted: [3, 4, 5, 6], msg: "Swap root 4 to index 3, BubbleDown → 3 at root." },
+        { arr: [1, 2, 3, 4, 5, 8, 10], comparing: [], sorted: [0, 1, 2, 3, 4, 5, 6], msg: "Heapsort complete! All elements sorted in-place." }
+      ];
     }
 
-    function buildQuickFrames(arr) {
-      const a = [...arr];
-      const frames = [{
-        arr: [...a],
-        hi: [],
-        done: [],
-        msg: "Start with the unsorted array. Click Next Step to partition around a pivot."
-      }];
-      const fixed = new Set();
-
-      function quickSort(low, high) {
-        if (low > high) return;
-        if (low === high) {
-          fixed.add(low);
-          return;
-        }
-        const pivotVal = a[high];
-        frames.push({
-          arr: [...a],
-          hi: [high],
-          done: [...fixed],
-          msg: `Partition [${low}..${high}]: Choose pivot ${pivotVal} (at index ${high}).`
-        });
-
-        let left = low;
-        let right = high - 1;
-        while (left <= right) {
-          while (left <= right && a[left] <= pivotVal) left++;
-          while (right >= left && a[right] >= pivotVal) right--;
-          if (left < right) {
-            [a[left], a[right]] = [a[right], a[left]];
-            frames.push({
-              arr: [...a],
-              hi: [left, right],
-              done: [...fixed],
-              msg: `Swap A[${left}] and A[${right}] so smaller values move left and larger move right.`
-            });
-          }
-        }
-        [a[left], a[high]] = [a[high], a[left]];
-        fixed.add(left);
-        frames.push({
-          arr: [...a],
-          hi: [left],
-          done: [...fixed],
-          msg: `Pivot ${pivotVal} is placed in its final sorted index ${left}.`
-        });
-
-        quickSort(low, left - 1);
-        quickSort(left + 1, high);
-      }
-
-      quickSort(0, a.length - 1);
-      frames.push({
-        arr: [...a],
-        hi: [],
-        done: a.map((_, i) => i),
-        msg: "Done! All sub-arrays around every pivot are sorted."
-      });
-      return frames;
+    function buildQuickFrames() {
+      return [
+        { arr: [29, 10, 14, 37, 13, 25, 18], pivot: [6], comparing: [], sorted: [], msg: "Choose pivot = 18 (index 6)." },
+        { arr: [10, 14, 13, 18, 29, 37, 25], pivot: [3], comparing: [0, 1, 2, 4, 5, 6], sorted: [3], msg: "Partition around 18: smaller left, larger right. 18 is in final position!" },
+        { arr: [10, 13, 14, 18, 29, 37, 25], pivot: [1], comparing: [], sorted: [0, 1, 2, 3], msg: "Recursively partition left [10, 14, 13] → [10, 13, 14]." },
+        { arr: [10, 13, 14, 18, 25, 29, 37], pivot: [4], comparing: [], sorted: [0, 1, 2, 3, 4, 5, 6], msg: "Recursively partition right [29, 37, 25] → [25, 29, 37]. Done!" }
+      ];
     }
 
-    function buildBucketFrames(arr) {
-      const a = [...arr];
-      const bucketNames = ["1–2", "3–4", "5–6", "7–8", "9"];
-      const keyOf = (v) => Math.min(4, Math.floor((v - 1) / 2));
-
-      const empty = () => bucketNames.map((label) => ({ label, items: [] }));
-      const frames = [{
-        arr: [...a],
-        hi: [],
-        done: [],
-        buckets: empty(),
-        msg: "Create 5 ordered empty buckets. Click Next Step to place elements into buckets."
-      }];
-
-      const b = empty();
-      a.forEach((val, idx) => {
-        const k = keyOf(val);
-        b[k].items.push(val);
-        frames.push({
-          arr: [...a],
-          hi: [idx],
-          done: [],
-          buckets: b.map(x => ({ label: x.label, items: [...x.items] })),
-          msg: `Place element ${val} into bucket "${bucketNames[k]}" (key ${k}).`
-        });
-      });
-
-      // Sort each bucket internally for exact ordered output and collect
-      const collected = [];
-      b.forEach((bucket) => {
-        bucket.items.sort((x, y) => x - y);
-        collected.push(...bucket.items);
-      });
-
-      frames.push({
-        arr: [...collected],
-        hi: [],
-        done: collected.map((_, i) => i),
-        buckets: b.map(x => ({ label: x.label, items: [...x.items] })),
-        msg: "Done! Collected all elements from the buckets in order back into the array."
-      });
-      return frames;
+    function buildBucketFrames() {
+      const a = [29, 12, 5, 42, 18, 33, 7, 48];
+      return [
+        { arr: a, buckets: [], sorted: [], msg: "Initial array [29, 12, 5, 42, 18, 33, 7, 48]. Create 5 buckets (0–9, 10–19, ...)." },
+        { arr: a, buckets: [["0–9", [5, 7]], ["10–19", [12, 18]], ["20–29", [29]], ["30–39", [33]], ["40–49", [42, 48]]], sorted: [], msg: "Distribute each element into its range bucket." },
+        { arr: [5, 7, 12, 18, 29, 33, 42, 48], buckets: [["0–9", [5, 7]], ["10–19", [12, 18]], ["20–29", [29]], ["30–39", [33]], ["40–49", [42, 48]]], sorted: [0, 1, 2, 3, 4, 5, 6, 7], msg: "Collect buckets in order → Sorted array!" }
+      ];
     }
 
-    function buildRadixFrames(arr) {
-      let a = [...arr];
-      const makeBuckets = () => Array.from({ length: 10 }, (_, d) => ({ label: String(d), items: [] }));
-
-      const frames = [{
-        arr: [...a],
-        hi: [],
-        done: [],
-        buckets: makeBuckets(),
-        msg: "Start with 2-digit numbers (d = 2). Click Next Step to run Bucket Sort on the ones digit."
-      }];
-
-      // Pass 1: Ones digit
-      const onesBuckets = makeBuckets();
-      a.forEach((val) => onesBuckets[val % 10].items.push(val));
-      a = onesBuckets.flatMap(b => b.items);
-      frames.push({
-        arr: [...a],
-        hi: a.map((_, i) => i),
-        done: [],
-        buckets: onesBuckets,
-        msg: "Pass 1 (ones digit): Placed into buckets 0–9 by last digit and collected back."
-      });
-
-      // Pass 2: Tens digit
-      const tensBuckets = makeBuckets();
-      a.forEach((val) => tensBuckets[Math.floor(val / 10)].items.push(val));
-      a = tensBuckets.flatMap(b => b.items);
-      frames.push({
-        arr: [...a],
-        hi: [],
-        done: a.map((_, i) => i),
-        buckets: tensBuckets,
-        msg: "Pass 2 (tens digit): Placed into buckets 0–9 by first digit. Done! Array is sorted."
-      });
-      return frames;
+    function buildRadixFrames() {
+      const a = [170, 45, 75, 90, 2, 24, 802, 66];
+      const byDigit = (list, exp) => {
+        const bs = Array.from({ length: 10 }, (_, i) => [String(i), []]);
+        list.forEach(x => bs[Math.floor(x / exp) % 10][1].push(x));
+        return bs;
+      };
+      const pass1 = [170, 90, 2, 802, 24, 45, 75, 66];
+      const pass2 = [2, 802, 24, 45, 66, 170, 75, 90];
+      const pass3 = [2, 24, 45, 66, 75, 90, 170, 802];
+      return [
+        { arr: a, buckets: [], sorted: [], msg: "Initial array of 3-digit integers (d = 3, base N = 10)." },
+        { arr: pass1, buckets: byDigit(a, 1), sorted: [], msg: "Pass 1 (Ones digit): distribute into buckets 0–9 and collect." },
+        { arr: pass2, buckets: byDigit(pass1, 10), sorted: [], msg: "Pass 2 (Tens digit): preserve order within buckets and collect." },
+        { arr: pass3, buckets: byDigit(pass2, 100), sorted: [0, 1, 2, 3, 4, 5, 6, 7], msg: "Pass 3 (Hundreds digit): collected → Fully sorted!" }
+      ];
     }
 
-    // ---------- Rendering ----------
-    function renderNav() {
-      algoNavEl.innerHTML = "";
-      ALGO_ORDER.forEach((key) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        const active = key === currentAlgo;
-        btn.textContent = ALGOS[key].name;
-        btn.className = active
-          ? "px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-slate-900 text-white shadow-sm transition"
-          : "px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900 transition";
-        btn.addEventListener("click", () => {
-          if (currentAlgo === key) return;
-          currentAlgo = key;
-          renderNav();
-          initRound();
-        });
-        algoNavEl.appendChild(btn);
-      });
-    }
-
-    function renderInfoCard() {
-      const algo = ALGOS[currentAlgo];
-      infoTitleEl.textContent = algo.name;
-      infoIdeaEl.textContent = algo.idea;
-      infoStepsEl.innerHTML = algo.steps.map(s => `<li>${s}</li>`).join("");
-
-      if (algo.mode === "swap") {
-        infoModeBadgeEl.textContent = "Interactive Swap";
-        infoModeBadgeEl.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200";
-      } else {
-        infoModeBadgeEl.textContent = "Guided Walkthrough";
-        infoModeBadgeEl.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200";
-      }
-    }
-
-    function initRound() {
-      renderInfoCard();
-      values = createArrayForAlgo(currentAlgo);
-      selected = [];
+    function selectAlgo(id) {
+      stopAuto();
+      currentAlgo = id;
+      selectedIdx = null;
+      steps = 0;
+      swaps = 0;
       mistakes = 0;
-      hintShown = false;
-      flashState = {};
-      isLocked = false;
-      stepIndex = 0;
+      hintPair = [];
+      frameIdx = 0;
+      frames = [];
 
-      if (ALGOS[currentAlgo].mode === "swap") {
-        swapSteps = computeSwapSteps(values, currentAlgo);
-        if (swapSteps.length === 0) {
-          values.reverse();
-          swapSteps = computeSwapSteps(values, currentAlgo);
-        }
-        walkFrames = [];
-        primaryBtn.classList.add("hidden");
-        hintBtn.classList.remove("hidden");
-        mistakeWrapEl.classList.remove("hidden");
-        resetBtn.textContent = "New Array";
+      document.querySelectorAll(".pill-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.id === id);
+      });
+
+      const meta = ALGOS.find(a => a.id === id);
+      $("infoTitle").textContent = meta.name;
+      $("infoModeBadge").textContent = meta.mode === "interactive" ? "Interactive Swapping" : "Guided Walkthrough";
+      $("infoModeBadge").className = `mode-badge ${meta.mode}`;
+      $("infoIdea").textContent = meta.idea;
+      $("infoSteps").innerHTML = meta.steps.map(s => `<li>${s}</li>`).join("");
+      $("infoComplexityBadge").textContent = meta.complexity;
+      $("infoComplexityNote").textContent = `— ${meta.complexityNote}`;
+
+      const isInter = meta.mode === "interactive";
+      $("swapsWrap").style.display = isInter ? "" : "none";
+      $("mistakesWrap").style.display = isInter ? "" : "none";
+      $("hintBtn").style.display = isInter ? "" : "none";
+
+      if (isInter) {
+        arr = [42, 17, 63, 25, 8, 51, 34];
+        $("promptText").textContent = "Click two bars to swap them, or use Next Step / Hint.";
       } else {
-        swapSteps = [];
-        if (currentAlgo === "merge") walkFrames = buildMergeFrames(values);
-        else if (currentAlgo === "heap") walkFrames = buildHeapFrames(values);
-        else if (currentAlgo === "quick") walkFrames = buildQuickFrames(values);
-        else if (currentAlgo === "bucket") walkFrames = buildBucketFrames(values);
-        else if (currentAlgo === "radix") walkFrames = buildRadixFrames(values);
-
-        primaryBtn.classList.remove("hidden");
-        hintBtn.classList.add("hidden");
-        mistakeWrapEl.classList.add("hidden");
-        resetBtn.textContent = "Reset / New Array";
+        if (id === "merge") frames = buildMergeFrames();
+        else if (id === "heap") frames = buildHeapFrames();
+        else if (id === "quick") frames = buildQuickFrames();
+        else if (id === "bucket") frames = buildBucketFrames();
+        else if (id === "radix") frames = buildRadixFrames();
       }
-      renderGame();
-    }
-
-    function renderGame() {
-      const algo = ALGOS[currentAlgo];
-      const isSwap = algo.mode === "swap";
-
-      if (isSwap) {
-        bucketsStageEl.classList.add("hidden");
-        const done = stepIndex >= swapSteps.length;
-        const nextStep = !done ? swapSteps[stepIndex] : null;
-        const maxVal = Math.max(...values);
-
-        stepCountEl.textContent = `${stepIndex} / ${swapSteps.length}`;
-        mistakeCountEl.textContent = mistakes;
-
-        if (done) {
-          instructionEl.className = "bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 text-center text-sm font-semibold text-emerald-800";
-          instructionEl.textContent = `Sorted! You completed ${algo.name} with ${mistakes} ${mistakes === 1 ? "mistake" : "mistakes"}.`;
-        } else {
-          instructionEl.className = "bg-white border border-slate-200 rounded-2xl px-4 py-3 text-center text-sm font-medium text-slate-700";
-          instructionEl.textContent = `Click two bars to swap them according to ${algo.name}.`;
-        }
-
-        barsStageEl.innerHTML = "";
-        values.forEach((val, idx) => {
-          const isSelected = selected.includes(idx);
-          const isHint = hintShown && nextStep && (idx === nextStep.a || idx === nextStep.b);
-          const flash = flashState[idx];
-
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.disabled = done || isLocked;
-          btn.style.height = `${Math.max(46, Math.round((val / maxVal) * 160))}px`;
-
-          let color = "bg-slate-200 border-slate-300 text-slate-800 hover:bg-slate-300/80";
-          if (done) color = "bg-emerald-500 border-emerald-600 text-white";
-          else if (flash === "correct") color = "bg-emerald-500 border-emerald-600 text-white scale-[1.03]";
-          else if (flash === "wrong") color = "bg-rose-500 border-rose-600 text-white animate-shake";
-          else if (isSelected) color = "bg-indigo-600 border-indigo-700 text-white -translate-y-2 shadow-md";
-          else if (isHint) color = "bg-amber-200 border-amber-400 text-amber-950 ring-2 ring-amber-300";
-
-          btn.className = `bar-transition w-12 sm:w-16 rounded-2xl border flex items-end justify-center pb-3 text-sm sm:text-base font-bold cursor-pointer disabled:cursor-default focus:outline-none ${color}`;
-          btn.textContent = val;
-          btn.addEventListener("click", () => handleBarClick(idx));
-          barsStageEl.appendChild(btn);
-        });
-      } else {
-        const total = walkFrames.length - 1;
-        const frame = walkFrames[stepIndex];
-        const isLast = stepIndex >= total;
-        const maxVal = Math.max(...frame.arr);
-
-        stepCountEl.textContent = `${stepIndex} / ${total}`;
-        primaryBtn.disabled = isLast;
-        primaryBtn.textContent = isLast ? "Completed" : "Next Step";
-
-        instructionEl.className = isLast
-          ? "bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 text-center text-sm font-semibold text-emerald-800"
-          : "bg-white border border-slate-200 rounded-2xl px-4 py-3 text-center text-sm font-medium text-slate-700";
-        instructionEl.textContent = frame.msg;
-
-        barsStageEl.innerHTML = "";
-        frame.arr.forEach((val, idx) => {
-          const isDone = frame.done.includes(idx);
-          const isHi = frame.hi.includes(idx);
-
-          const bar = document.createElement("div");
-          bar.style.height = `${Math.max(46, Math.round((val / maxVal) * 160))}px`;
-
-          let color = "bg-slate-200 border-slate-300 text-slate-800";
-          if (isDone) color = "bg-emerald-500 border-emerald-600 text-white";
-          else if (isHi) color = "bg-indigo-600 border-indigo-700 text-white -translate-y-1 shadow-sm";
-
-          bar.className = `bar-transition w-12 sm:w-16 rounded-2xl border flex items-end justify-center pb-3 text-sm sm:text-base font-bold ${color}`;
-          bar.textContent = val;
-          barsStageEl.appendChild(bar);
-        });
-
-        // Buckets visualization for Bucket Sort & Radix Sort
-        if (frame.buckets) {
-          bucketsStageEl.classList.remove("hidden");
-          bucketsStageEl.innerHTML = "";
-          frame.buckets.forEach((bucket) => {
-            const box = document.createElement("div");
-            box.className = "bg-slate-50 border border-slate-200 rounded-xl p-2 text-center min-h-[58px] flex flex-col justify-between";
-            box.innerHTML = `
-              <span class="text-[11px] font-semibold text-slate-500">Bucket ${bucket.label}</span>
-              <div class="flex flex-wrap justify-center gap-1 mt-1">
-                ${bucket.items.length
-                  ? bucket.items.map(v => `<span class="px-1.5 py-0.5 text-xs font-bold bg-indigo-100 text-indigo-800 rounded-md">${v}</span>`).join("")
-                  : `<span class="text-[11px] text-slate-300">—</span>`}
-              </div>
-            `;
-            bucketsStageEl.appendChild(box);
-          });
-        } else {
-          bucketsStageEl.classList.add("hidden");
-        }
-      }
+      render();
     }
 
     function handleBarClick(idx) {
-      if (isLocked || stepIndex >= swapSteps.length) return;
-      if (selected.includes(idx)) {
-        selected = selected.filter(i => i !== idx);
-        renderGame();
+      const meta = ALGOS.find(a => a.id === currentAlgo);
+      if (meta.mode !== "interactive" || isSorted(arr)) return;
+      if (selectedIdx === null) {
+        selectedIdx = idx;
+        render();
         return;
       }
-
-      selected.push(idx);
-      if (selected.length < 2) {
-        renderGame();
+      if (selectedIdx === idx) {
+        selectedIdx = null;
+        render();
         return;
       }
-
-      const [x, y] = selected;
-      const expected = swapSteps[stepIndex];
-      const correct = (x === expected.a && y === expected.b) || (x === expected.b && y === expected.a);
-      isLocked = true;
-
-      if (correct) {
-        [values[x], values[y]] = [values[y], values[x]];
-        flashState = { [x]: "correct", [y]: "correct" };
-        selected = [];
-        hintShown = false;
-        renderGame();
-
-        setTimeout(() => {
-          flashState = {};
-          stepIndex++;
-          isLocked = false;
-          renderGame();
-        }, 320);
+      const pair = [selectedIdx, idx].sort((a, b) => a - b);
+      const exp = getNextExpectedSwap();
+      if (exp && pair[0] === exp[0] && pair[1] === exp[1]) {
+        [arr[pair[0]], arr[pair[1]]] = [arr[pair[1]], arr[pair[0]]];
+        swaps++;
+        steps++;
+        hintPair = [];
+        selectedIdx = null;
+        flash("ok");
+        $("promptText").textContent = isSorted(arr) ? "Sorted! Great job completing the sort." : "Good swap! Continue sorting.";
       } else {
         mistakes++;
-        flashState = { [x]: "wrong", [y]: "wrong" };
-        selected = [];
-        renderGame();
+        selectedIdx = null;
+        flash("err");
+        $("promptText").textContent = exp ? `Not the next ${meta.name} swap. Try Hint if stuck!` : "Already sorted!";
+      }
+      render();
+    }
 
-        setTimeout(() => {
-          flashState = {};
-          isLocked = false;
-          renderGame();
-        }, 420);
+    function nextStep() {
+      const meta = ALGOS.find(a => a.id === currentAlgo);
+      if (meta.mode === "interactive") {
+        const exp = getNextExpectedSwap();
+        if (!exp) { stopAuto(); return; }
+        [arr[exp[0]], arr[exp[1]]] = [arr[exp[1]], arr[exp[0]]];
+        swaps++;
+        steps++;
+        hintPair = [];
+        selectedIdx = null;
+        flash("ok");
+        $("promptText").textContent = isSorted(arr) ? "Sorted! All steps complete." : `Swapped indices ${exp[0]} and ${exp[1]}.`;
+        render();
+      } else {
+        if (frameIdx < frames.length - 1) {
+          frameIdx++;
+          steps = frameIdx;
+          render();
+        } else {
+          stopAuto();
+        }
       }
     }
 
-    // Event Listeners
-    primaryBtn.addEventListener("click", () => {
-      if (stepIndex < walkFrames.length - 1) {
-        stepIndex++;
-        renderGame();
+    function render() {
+      const meta = ALGOS.find(a => a.id === currentAlgo);
+      const isInter = meta.mode === "interactive";
+      const displayArr = isInter ? arr : frames[frameIdx].arr;
+      const maxVal = Math.max(...displayArr, 1);
+
+      const comparing = isInter ? [] : (frames[frameIdx].comparing || []);
+      const pivot = isInter ? [] : (frames[frameIdx].pivot || []);
+      const sorted = isInter
+        ? (isSorted(arr) ? arr.map((_, i) => i) : [])
+        : (frames[frameIdx].sorted || []);
+
+      if (!isInter) $("promptText").textContent = frames[frameIdx].msg;
+
+      $("stepCounter").textContent = isInter ? steps : `${frameIdx} / ${frames.length - 1}`;
+      $("swapCounter").textContent = swaps;
+      $("mistakeCounter").textContent = mistakes;
+      $("nextBtn").disabled = isInter ? isSorted(arr) : frameIdx >= frames.length - 1;
+
+      const row = $("arrayRow");
+      row.innerHTML = "";
+      displayArr.forEach((v, i) => {
+        const wrap = document.createElement("div");
+        wrap.className = `bar-wrap ${isInter && !isSorted(arr) ? "clickable" : ""}`;
+        const h = Math.max(36, Math.round((v / maxVal) * 128));
+        const cls = ["bar"];
+        if (selectedIdx === i) cls.push("selected");
+        if (comparing.includes(i)) cls.push("comparing");
+        if (pivot.includes(i)) cls.push("pivot");
+        if (sorted.includes(i)) cls.push("sorted");
+        if (hintPair.includes(i)) cls.push("hint");
+
+        wrap.innerHTML = `<div class="${cls.join(" ")}" style="height:${h}px">${v}</div><span class="bar-idx">${i}</span>`;
+        if (isInter) wrap.addEventListener("click", () => handleBarClick(i));
+        row.appendChild(wrap);
+      });
+
+      const bGrid = $("bucketsGrid");
+      const buckets = isInter ? [] : (frames[frameIdx].buckets || []);
+      if (buckets.length > 0) {
+        bGrid.style.display = "grid";
+        bGrid.innerHTML = buckets.map(([label, items]) =>
+          `<div class="bucket"><span class="bucket-label">${label}</span>${items.map(x => `<span class="bucket-item">${x}</span>`).join("")}</div>`
+        ).join("");
+      } else {
+        bGrid.style.display = "none";
+        bGrid.innerHTML = "";
+      }
+    }
+
+    // Build 8 Pill Buttons
+    const nav = $("algoNav");
+    ALGOS.forEach(a => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pill-btn";
+      btn.dataset.id = a.id;
+      btn.textContent = a.name;
+      btn.addEventListener("click", () => selectAlgo(a.id));
+      nav.appendChild(btn);
+    });
+
+    $("nextBtn").addEventListener("click", nextStep);
+    $("resetBtn").addEventListener("click", () => selectAlgo(currentAlgo));
+    $("hintBtn").addEventListener("click", () => {
+      const exp = getNextExpectedSwap();
+      if (exp) {
+        hintPair = exp;
+        $("promptText").textContent = `Hint: swap indices ${exp[0]} (${arr[exp[0]]}) and ${exp[1]} (${arr[exp[1]]}).`;
+        render();
+      }
+    });
+    $("autoBtn").addEventListener("click", () => {
+      if (autoTimer) stopAuto();
+      else {
+        $("autoBtn").textContent = "Pause";
+        autoTimer = setInterval(nextStep, 950);
       }
     });
 
-    hintBtn.addEventListener("click", () => {
-      if (ALGOS[currentAlgo].mode === "swap" && stepIndex < swapSteps.length) {
-        hintShown = true;
-        renderGame();
-      }
-    });
-
-    resetBtn.addEventListener("click", initRound);
-
-    // Boot
-    renderNav();
-    initRound();
+    selectAlgo("bubble");
   </script>
 </body>
 </html>
