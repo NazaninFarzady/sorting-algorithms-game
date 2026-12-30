@@ -1,22 +1,36 @@
-# Simple Sorting Game
+# Sorting Algorithms Game
 
-An interactive, minimalist web game for learning and practicing sorting algorithms.
+An interactive browser game for exploring sorting algorithms step by step. Built with HTML, CSS and JavaScript.
 
-## Features
-* **Main Idea & Steps:** Clear summaries and step-by-step instructions for each algorithm.
-* **Interactive Play:** Swap bars manually for comparison sorts or follow guided step-by-step walk-throughs for advanced algorithms.
-* **Minimalist Interface:** Single-file HTML app with no dependencies or setup required.
+## Algorithms
 
-## Algorithms Included
-* Bubble Sort
-* Selection Sort
-* Insertion Sort
-* Merge Sort
-* Heapsort
-* Quicksort
-* Bucket Sort
-* Radix Sort
+Bubble Sort, Selection Sort, Insertion Sort, Merge Sort, Heap Sort, Quick Sort, Bucket Sort and Radix Sort.
 
-## How to Run
-Open `index.html` in any web browser, or visit the live site via GitHub Pages:  
-`https://NazaninFarzady.github.io/sorting-algorithms-game/`
+## Run locally
+
+Open `index.html` in your browser. No installation or backend is required.
+
+## Project structure
+
+```text
+sorting-algorithms-game/
+├── index.html
+├── css/
+│   └── style.css
+├── js/
+│   └── game.js
+├── .gitignore
+└── README.md
+```
+
+## Publish with GitHub Pages
+
+1. Upload the contents of this folder to the root of your GitHub repository.
+2. Open **Settings → Pages**.
+3. Under **Build and deployment**, select **Deploy from a branch**.
+4. Select the `main` branch and `/ (root)`, then save.
+5. Open the Pages URL when deployment finishes.
+
+## Credits
+
+Based on the original [Sorting Algorithms Game](https://github.com/NazaninFarzady/sorting-algorithms-game) repository.
