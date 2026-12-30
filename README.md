@@ -10,6 +10,11 @@ Bubble Sort, Selection Sort, Insertion Sort, Merge Sort, Heap Sort, Quick Sort, 
 
 Open `index.html` in your browser. No installation or backend is required.
 
+## Live demo
+
+[Launch Sorting Algorithms Game](https://nazaninfarzady.github.io/sorting-algorithms-game/)
+
+
 ## Project structure
 
 ```text
@@ -31,6 +36,4 @@ sorting-algorithms-game/
 4. Select the `main` branch and `/ (root)`, then save.
 5. Open the Pages URL when deployment finishes.
 
-## Credits
 
-Based on the original [Sorting Algorithms Game](https://github.com/NazaninFarzady/sorting-algorithms-game) repository.
